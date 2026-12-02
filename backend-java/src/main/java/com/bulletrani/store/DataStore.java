@@ -339,11 +339,16 @@ public class DataStore {
   }
 
   public synchronized Bet insertBet(long roundId, long userId, int panelId, double amount, Double autoCashout) {
-    return insertBet(roundId, userId, panelId, amount, autoCashout, "local", null);
+    return insertBet(roundId, userId, panelId, amount, autoCashout, "local", null, null);
   }
 
   public synchronized Bet insertBet(long roundId, long userId, int panelId, double amount, Double autoCashout,
                                     String walletSource, String providerCode) {
+    return insertBet(roundId, userId, panelId, amount, autoCashout, walletSource, providerCode, null);
+  }
+
+  public synchronized Bet insertBet(long roundId, long userId, int panelId, double amount, Double autoCashout,
+                                    String walletSource, String providerCode, String sessionId) {
     Bet b = new Bet();
     b.id = next("bets");
     b.roundId = roundId;
@@ -356,6 +361,7 @@ public class DataStore {
     b.status = "active";
     b.walletSource = walletSource == null || walletSource.isBlank() ? "local" : walletSource.trim();
     b.providerCode = providerCode;
+    b.sessionId = (sessionId == null || sessionId.isBlank()) ? null : sessionId.trim();
     b.createdAt = Instant.now().toString();
     return mongo.save(b);
   }
@@ -501,6 +507,7 @@ public class DataStore {
       m.put("cashout_multiplier", b.cashoutMultiplier);
       m.put("win_amount", b.winAmount);
       m.put("status", b.status);
+      m.put("session_id", b.sessionId);
       m.put("created_at", b.createdAt);
       m.put("round_crash_multiplier", r != null ? r.crashMultiplier : 1.0);
       m.put("round_number", r != null ? r.roundNumber : 0);

@@ -50,6 +50,7 @@ public final class Models {
     /** local | provider-id (e.g. dpbossking) */
     @Field("wallet_source") public String walletSource;
     @Field("provider_code") public String providerCode;
+    @Field("session_id") public String sessionId;
     @Field("created_at") public String createdAt;
   }
 

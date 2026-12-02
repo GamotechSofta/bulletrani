@@ -565,7 +565,16 @@ public class CrashEngine {
     Double parsedAuto = (autoCashout != null && autoCashout >= 1.01) ? DataStore.round2(autoCashout) : null;
     String walletSource = useOperations ? ("ops:" + opsPartnerCode) : (useProvider ? provider.providerId() : "local");
     String providerCode = useOperations ? opsGameCode : (useProvider ? provider.gameCode() : null);
-    Bet saved = db.insertBet(currentRound.id, userId, panelId, amount, parsedAuto, walletSource, providerCode);
+    String resolvedSessionId = null;
+    if (useOperations) {
+      Object extsess = opsSession.get("extsess");
+      resolvedSessionId = (extsess != null && !String.valueOf(extsess).isBlank())
+          ? String.valueOf(extsess).trim()
+          : opsToken;
+    } else if (useProvider) {
+      resolvedSessionId = sessionToken;
+    }
+    Bet saved = db.insertBet(currentRound.id, userId, panelId, amount, parsedAuto, walletSource, providerCode, resolvedSessionId);
 
     ActiveBet bet = new ActiveBet();
     bet.id = saved.id;

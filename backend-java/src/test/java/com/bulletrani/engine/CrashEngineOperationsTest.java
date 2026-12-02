@@ -104,7 +104,7 @@ class CrashEngineOperationsTest {
 
     Bet savedBet = new Bet();
     savedBet.id = 777L;
-    when(db.insertBet(anyLong(), anyLong(), anyInt(), anyDouble(), any(), anyString(), any())).thenReturn(savedBet);
+    when(db.insertBet(anyLong(), anyLong(), anyInt(), anyDouble(), any(), anyString(), any(), any())).thenReturn(savedBet);
 
     engine = new CrashEngine(db, bus, provider, operations);
     engine.prepareNewRound();
@@ -130,6 +130,7 @@ class CrashEngineOperationsTest {
     Map<String, Object> placed = engine.placeBet(55, 1, 100.0, null, null, "tok_ops_55");
     assertEquals(true, placed.get("success"));
     assertEquals(900.0, ((Number) placed.get("newBalance")).doubleValue(), 0.001);
+    verify(db).insertBet(eq(10L), eq(55L), eq(1), eq(100.0), isNull(), eq("ops:ALPHA-TEST"), eq("BULLETRANI"), eq("tok_ops_55"));
 
     // 2) Cancel bet -> refund ttype=2 with bet=100, win=0 (matches guide refund example)
     Map<String, Object> cancelled = engine.cancelBet(55, 1, null, "tok_ops_55");
